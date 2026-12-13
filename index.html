@@ -1,0 +1,1605 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111717">
+  <title>Linework — neuroevolution race lab</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #e6e9df;
+      --muted: #9da69b;
+      --dim: #69746c;
+      --field: #111717;
+      --field-inset: #101b19;
+      --panel: #171f1e;
+      --panel-raised: #1c2624;
+      --rule: #34403b;
+      --acid: #d3ef67;
+      --orange: #f07b4f;
+      --cyan: #87c8ba;
+      --sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+      --display: "DIN Alternate", "Arial Narrow", "Avenir Next", sans-serif;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-width: 320px; background: var(--field); }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        linear-gradient(90deg, transparent 0 49.9%, rgba(213, 234, 207, .018) 50%, transparent 50.1%),
+        var(--field);
+      font: 14px/1.45 var(--sans);
+    }
+
+    button { font: inherit; }
+
+    button:focus-visible {
+      outline: 2px solid var(--acid);
+      outline-offset: 3px;
+    }
+
+    .page {
+      width: min(1540px, 100%);
+      margin: 0 auto;
+      padding: 0 34px 30px;
+    }
+
+    .masthead {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .wordmark {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      color: var(--ink);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .mark {
+      width: 25px;
+      height: 25px;
+      position: relative;
+      display: inline-block;
+      border: 1px solid var(--acid);
+      transform: skew(-13deg);
+    }
+
+    .mark::before,
+    .mark::after {
+      content: "";
+      position: absolute;
+      left: 5px;
+      width: 13px;
+      height: 2px;
+      background: var(--acid);
+      transform: skew(-14deg);
+    }
+
+    .mark::before { top: 7px; }
+    .mark::after { top: 13px; width: 9px; }
+
+    .masthead-meta,
+    .live-state,
+    .section-label,
+    .readout-label,
+    .track-meta,
+    .button-label,
+    .tiny-note,
+    .axis-label,
+    .sensor-caption {
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .11em;
+    }
+
+    .masthead-meta {
+      color: var(--muted);
+      font-size: 10px;
+      display: flex;
+      align-items: center;
+      gap: 17px;
+    }
+
+    .masthead-meta span + span {
+      padding-left: 17px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .live-state {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--acid);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--acid);
+      box-shadow: 0 0 0 3px rgba(211, 239, 103, .12);
+    }
+
+    .intro {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(220px, 330px);
+      align-items: end;
+      gap: 32px;
+      padding: 25px 0 22px;
+    }
+
+    h1 {
+      max-width: 760px;
+      margin: 0;
+      color: var(--ink);
+      font-family: var(--display);
+      font-size: clamp(28px, 3.2vw, 46px);
+      font-weight: 650;
+      letter-spacing: -.045em;
+      line-height: 1.04;
+    }
+
+    .intro-copy {
+      max-width: 330px;
+      margin: 0 0 2px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.65;
+    }
+
+    .race-wall {
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(300px, .75fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .track-bay {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+      box-shadow: 0 14px 40px rgba(0, 0, 0, .13);
+    }
+
+    .track-head {
+      min-height: 36px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 1px 11px;
+    }
+
+    .track-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .track-title small {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .track-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font-size: 9px;
+      white-space: nowrap;
+    }
+
+    .track-meta b {
+      color: var(--acid);
+      font-weight: 500;
+    }
+
+    .track-display {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      aspect-ratio: 1000 / 560;
+      background: var(--field-inset);
+      border: 1px solid var(--rule);
+    }
+
+    .track-display::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(6, 12, 11, .13), transparent 24%, transparent 77%, rgba(6, 12, 11, .18)),
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(183, 212, 192, .018) 32px);
+    }
+
+    #trackCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .corner-tag {
+      position: absolute;
+      z-index: 1;
+      left: 12px;
+      top: 12px;
+      padding: 5px 7px;
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      background: rgba(12, 19, 17, .78);
+      font: 9px var(--mono);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .compass {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      display: grid;
+      justify-items: center;
+      gap: 2px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      pointer-events: none;
+    }
+
+    .compass-mark {
+      width: 17px;
+      height: 17px;
+      border-top: 1px solid var(--muted);
+      border-left: 1px solid var(--muted);
+      transform: rotate(45deg) scale(.62);
+      transform-origin: 50% 70%;
+    }
+
+    .track-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 1px 0;
+    }
+
+    .sensor-caption {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .sensor-icon {
+      width: 20px;
+      height: 12px;
+      display: inline-block;
+      position: relative;
+      border-left: 2px solid var(--acid);
+    }
+
+    .sensor-icon::before,
+    .sensor-icon::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      width: 14px;
+      height: 1px;
+      background: var(--acid);
+      transform-origin: left center;
+    }
+
+    .sensor-icon::before { top: 2px; transform: rotate(-24deg); }
+    .sensor-icon::after { top: 9px; transform: rotate(24deg); }
+
+    .track-key {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+
+    .key-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .key-swatch {
+      width: 7px;
+      height: 7px;
+      background: var(--orange);
+      transform: rotate(45deg);
+    }
+
+    .key-swatch.sensor { background: var(--acid); }
+    .key-swatch.line { background: var(--ink); }
+
+    .pit-console {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 17px 18px 15px;
+      border: 1px solid var(--rule);
+      background: var(--panel);
+    }
+
+    .console-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 0 13px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-label {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 500;
+    }
+
+    .session-code {
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .08em;
+    }
+
+    .generation-readout {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 16px 0 14px;
+    }
+
+    .generation-block {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+    }
+
+    .generation-number {
+      color: var(--acid);
+      font: 500 45px/.9 var(--mono);
+      letter-spacing: -.09em;
+    }
+
+    .generation-word {
+      color: var(--muted);
+      font: 10px var(--mono);
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .generation-state {
+      padding-bottom: 3px;
+      color: var(--cyan);
+      font: 9px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      text-align: right;
+    }
+
+    .readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .readout {
+      min-height: 77px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      padding: 12px 10px 11px 0;
+    }
+
+    .readout:nth-child(2n) {
+      padding-left: 14px;
+      border-left: 1px solid var(--rule);
+    }
+
+    .readout:nth-child(n+3) { border-top: 1px solid var(--rule); }
+
+    .readout-label {
+      color: var(--muted);
+      font-size: 9px;
+    }
+
+    .readout-value {
+      color: var(--ink);
+      font: 500 22px/1.1 var(--mono);
+      letter-spacing: -.055em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .readout-value small {
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: 0;
+    }
+
+    .readout-value.acid { color: var(--acid); }
+
+    .progress-block { padding: 15px 0 12px; }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .progress-head strong {
+      color: var(--acid);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      height: 4px;
+      overflow: hidden;
+      background: #303b36;
+    }
+
+    .progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--acid);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .18s linear;
+    }
+
+    .trend {
+      padding: 12px 0 10px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .trend-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+
+    .trend-legend {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .trend-legend i {
+      width: 11px;
+      height: 2px;
+      display: inline-block;
+      background: var(--orange);
+    }
+
+    #trendCanvas {
+      display: block;
+      width: 100%;
+      height: 57px;
+    }
+
+    .axis-label {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 8px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: minmax(92px, 1fr) auto;
+      gap: 9px;
+      align-items: center;
+      padding: 13px 0 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .run-button,
+    .reset-button,
+    .speed-button {
+      min-height: 37px;
+      border: 1px solid var(--rule);
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .run-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 12px;
+      border-color: var(--acid);
+      color: var(--ink);
+      background: rgba(211, 239, 103, .08);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      transition: color .18s ease, background .18s ease;
+    }
+
+    .run-button:hover {
+      color: var(--field);
+      background: var(--acid);
+    }
+
+    .play-glyph {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 7px solid currentColor;
+    }
+
+    .play-glyph.is-paused {
+      width: 8px;
+      height: 10px;
+      border: 0;
+      background: linear-gradient(90deg, currentColor 0 2.5px, transparent 2.5px 5.5px, currentColor 5.5px);
+    }
+
+    .speed-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border: 1px solid var(--rule);
+    }
+
+    .speed-button {
+      min-width: 34px;
+      min-height: 27px;
+      padding: 0 5px;
+      border-color: transparent;
+      color: var(--muted);
+      font: 10px var(--mono);
+    }
+
+    .speed-button[aria-pressed="true"] {
+      border-color: var(--acid);
+      color: var(--acid);
+      background: var(--panel-raised);
+    }
+
+    .reset-button {
+      min-height: 31px;
+      grid-column: 1 / -1;
+      justify-self: end;
+      padding: 0 8px;
+      border-color: transparent;
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .reset-button:hover { color: var(--orange); }
+
+    .mechanics {
+      display: grid;
+      grid-template-columns: minmax(170px, .7fr) minmax(0, 2fr);
+      gap: 20px;
+      align-items: center;
+      margin-top: 15px;
+      padding: 15px 17px;
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      background: var(--panel);
+    }
+
+    .mechanics-title {
+      margin: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 650;
+      letter-spacing: -.01em;
+    }
+
+    .mechanics-copy {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .mechanics-copy strong {
+      color: var(--acid);
+      font-weight: 600;
+    }
+
+    .formula {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 15px;
+      margin-top: 8px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .formula span::before {
+      content: "—";
+      margin-right: 6px;
+      color: var(--orange);
+    }
+
+    .footer-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding-top: 11px;
+      color: var(--muted);
+      font: 9px var(--mono);
+      letter-spacing: .07em;
+      text-transform: uppercase;
+    }
+
+    .is-paused-state .live-dot {
+      background: var(--orange);
+      box-shadow: 0 0 0 3px rgba(240, 123, 79, .13);
+    }
+
+    .is-paused-state .live-state { color: var(--orange); }
+    .is-paused-state .generation-state { color: var(--orange); }
+
+    @media (max-width: 1080px) {
+      .page { padding-right: 22px; padding-left: 22px; }
+      .race-wall { grid-template-columns: minmax(0, 1.48fr) minmax(285px, .82fr); gap: 12px; }
+      .pit-console { padding-right: 14px; padding-left: 14px; }
+      .track-bay { padding: 11px; }
+      .track-meta { gap: 7px; }
+    }
+
+    @media (max-width: 820px) {
+      .race-wall { grid-template-columns: minmax(0, 1fr); }
+      .pit-console { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; }
+      .console-head, .generation-readout, .readout-grid, .progress-block, .trend, .controls { grid-column: 1 / -1; }
+      .generation-readout { padding-top: 12px; }
+      .readout-grid { grid-template-columns: repeat(4, 1fr); }
+      .readout { min-height: 65px; padding-right: 8px; }
+      .readout:nth-child(2n) { padding-left: 10px; }
+      .readout:nth-child(n+3) { border-top: 0; }
+      .readout:nth-child(3) { padding-left: 10px; border-left: 1px solid var(--rule); }
+      .trend { padding-top: 11px; }
+      #trendCanvas { height: 49px; }
+      .controls { grid-template-columns: auto 1fr; }
+      .reset-button { grid-column: 2; grid-row: 1; align-self: center; }
+    }
+
+    @media (max-width: 560px) {
+      .page { padding: 0 12px 20px; }
+      .masthead { min-height: 57px; }
+      .wordmark { gap: 9px; font-size: 12px; letter-spacing: .12em; }
+      .mark { width: 22px; height: 22px; }
+      .masthead-meta { gap: 8px; font-size: 8px; }
+      .masthead-meta span + span { padding-left: 8px; }
+      .intro {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 9px;
+        padding: 19px 0 15px;
+      }
+      h1 { max-width: 510px; font-size: clamp(28px, 8vw, 36px); }
+      .intro-copy { max-width: 460px; font-size: 12px; }
+      .track-bay { padding: 8px; }
+      .track-head { min-height: 29px; padding-bottom: 8px; }
+      .track-title { gap: 6px; font-size: 10px; }
+      .track-title small { font-size: 9px; }
+      .track-meta { gap: 5px; font-size: 9px; }
+      .track-meta span:last-child { display: none; }
+      .corner-tag { left: 7px; top: 7px; padding: 4px 5px; font-size: 9px; }
+      .compass { right: 7px; top: 7px; font-size: 9px; }
+      .track-foot { align-items: flex-start; gap: 8px; padding-top: 8px; }
+      .sensor-caption, .track-key { font-size: 9px; letter-spacing: .04em; }
+      .track-key { gap: 7px; }
+      .sensor-icon { transform: scale(.8); transform-origin: left center; margin-right: -4px; }
+      .pit-console { padding: 13px 12px 11px; }
+      .generation-number { font-size: 38px; }
+      .readout-grid { grid-template-columns: 1fr 1fr; }
+      .readout { min-height: 62px; padding-right: 8px; }
+      .readout:nth-child(2n) { padding-left: 12px; }
+      .readout:nth-child(n+3) { border-top: 1px solid var(--rule); }
+      .readout:nth-child(3) { padding-left: 0; border-left: 0; }
+      .readout-value { font-size: 19px; }
+      .controls { grid-template-columns: minmax(105px, 1fr) auto; gap: 6px; }
+      .run-button { padding: 0 8px; font-size: 10px; }
+      .speed-button { min-width: 30px; }
+      .reset-button { grid-column: 1 / -1; grid-row: auto; }
+      .mechanics { grid-template-columns: 1fr; gap: 5px; padding: 12px; }
+      .mechanics-title { font-size: 12px; }
+      .mechanics-copy { font-size: 11px; }
+      .footer-line { flex-wrap: wrap; font-size: 9px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    THESIS: A live pit-wall experiment makes selection visible; it refuses the static neural-network explainer.
+    OWN-WORLD: Graphite-green circuit surfaces, chalk telemetry, acid-lime sensor signals, and signal-orange cars.
+    STORY: Seven rays feed eight hidden neurons; steering and throttle emerge, then distance chooses who reproduces.
+    FIRST VIEWPORT: A large evolving circuit leads on the left; generation, survival, progress, and controls read as one pit console at right.
+    FORM: Experience surface, pinned to the user's motorsport telemetry world; a live canvas is the proof and the primary focus.
+  -->
+  <div class="page" id="app">
+    <header class="masthead">
+      <a class="wordmark" href="#" aria-label="Linework race lab home">
+        <span class="mark" aria-hidden="true"></span>
+        <span>Linework <span style="color: var(--acid)">/</span> Race Lab</span>
+      </a>
+      <div class="masthead-meta">
+        <span>Autonomous study 07</span>
+        <span class="live-state" id="liveState"><i class="live-dot" aria-hidden="true"></i><span id="liveText">Live session</span></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="mainTitle">
+        <h1 id="mainTitle">A population learns the line.</h1>
+        <p class="intro-copy">No racing line, no driving lessons. Each car reads the wall, steers on its own, and leaves its best weights to the next generation.</p>
+      </section>
+
+      <section class="race-wall" aria-label="Live neuroevolution race">
+        <div class="track-bay">
+          <div class="track-head">
+            <div class="track-title">The Waverly Loop <small>layout / 07</small></div>
+            <div class="track-meta">
+              <span><b>●</b> <span id="trackStatus">RUNNING</span></span>
+              <span>FIELD <b id="fieldCount">120</b></span>
+              <span>SESSION <b>001</b></span>
+            </div>
+          </div>
+          <div class="track-display">
+            <canvas id="trackCanvas" aria-label="Top-down live simulation of neural-network cars learning to drive around a closed track"></canvas>
+            <span class="corner-tag">Track telemetry / live</span>
+            <span class="compass" aria-hidden="true"><i class="compass-mark"></i>N</span>
+          </div>
+          <div class="track-foot">
+            <div class="sensor-caption"><i class="sensor-icon" aria-hidden="true"></i>Leader sensor array / 07 rays</div>
+            <div class="track-key" aria-label="Track legend">
+              <span class="key-item"><i class="key-swatch"></i>Cars</span>
+              <span class="key-item"><i class="key-swatch sensor"></i>Sensor</span>
+              <span class="key-item"><i class="key-swatch line"></i>Start</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="pit-console" aria-label="Generation telemetry and controls">
+          <div class="console-head">
+            <span class="section-label">Pit wall / evolution monitor</span>
+            <span class="session-code">LW—07.01</span>
+          </div>
+          <div class="generation-readout">
+            <div class="generation-block">
+              <span class="generation-number" id="generationNumber">01</span>
+              <span class="generation-word">Generation</span>
+            </div>
+            <span class="generation-state" id="generationState">Evaluating</span>
+          </div>
+          <div class="readout-grid" aria-live="polite">
+            <div class="readout">
+              <span class="readout-label">Cars alive</span>
+              <span class="readout-value" id="aliveCount">120<small> / 120</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-label">Best this gen</span>
+              <span class="readout-value acid" id="bestDistance">0<small> m</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-label">Best laps</span>
+              <span class="readout-value" id="bestLaps">0<small> laps</small></span>
+            </div>
+            <div class="readout">
+              <span class="readout-label">Session best</span>
+              <span class="readout-value" id="sessionBest">0<small> m</small></span>
+            </div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-head">
+              <span>Leader lap progress</span>
+              <strong id="lapProgressText">0%</strong>
+            </div>
+            <div class="progress-track" role="progressbar" aria-label="Best car's progress through its current lap" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lapProgress">
+              <div class="progress-fill" id="lapProgressFill"></div>
+            </div>
+          </div>
+          <div class="trend">
+            <div class="trend-head">
+              <span class="section-label">Distance / generation</span>
+              <span class="trend-legend"><i></i>Best run</span>
+            </div>
+            <canvas id="trendCanvas" role="img" aria-label="Chart of the best distance achieved in completed generations"></canvas>
+            <div class="axis-label"><span>EARLIER</span><span id="trendLatest">NO COMPLETED RUNS</span></div>
+          </div>
+          <div class="controls">
+            <button class="run-button" id="runButton" type="button" aria-pressed="false">
+              <span class="play-glyph is-paused" id="runGlyph" aria-hidden="true"></span>
+              <span id="runLabel">Pause run</span>
+            </button>
+            <div class="speed-group" role="group" aria-label="Simulation speed">
+              <button class="speed-button" type="button" data-speed="1" aria-pressed="false">1×</button>
+              <button class="speed-button" type="button" data-speed="2" aria-pressed="true">2×</button>
+              <button class="speed-button" type="button" data-speed="4" aria-pressed="false">4×</button>
+            </div>
+            <button class="reset-button" id="resetButton" type="button">↺ &nbsp;Reset population</button>
+          </div>
+        </aside>
+      </section>
+
+      <section class="mechanics" aria-labelledby="mechanicsTitle">
+        <h2 class="mechanics-title" id="mechanicsTitle">Selection is the only teacher.</h2>
+        <div>
+          <p class="mechanics-copy">Each driver turns <strong>7 wall readings</strong> into steering and throttle through an <strong>8-neuron network</strong>. When a field retires, the furthest 10% keep their weights; offspring receive small random mutations. Progress is measured in forward metres and full laps—not a preset route.</p>
+          <div class="formula" aria-label="Elimination conditions">
+            <span>Wall contact = out</span>
+            <span>No forward progress for 2.6 s = out</span>
+            <span>Generation limit = 42 s</span>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="footer-line">
+      <span>Weights in / racing line out</span>
+      <span>All performance is generated live in this browser</span>
+    </footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const W = 1000;
+      const H = 560;
+      const CX = 500;
+      const CY = 280;
+      const TRACK_HALF_WIDTH = 49;
+      const CAR_COUNT = 120;
+      const ELITE_COUNT = Math.ceil(CAR_COUNT * 0.1);
+      const SENSOR_ANGLES = [-1.22, -0.82, -0.42, 0, 0.42, 0.82, 1.22];
+      const SENSOR_RANGE = 190;
+      const HIDDEN_COUNT = 8;
+      const GENE_COUNT = 7 * HIDDEN_COUNT + HIDDEN_COUNT + HIDDEN_COUNT * 2 + 2;
+      const FIXED_DT = 1 / 60;
+      const MAX_GENERATION_TIME = 42;
+      const STALL_LIMIT = 2.6;
+      const MAX_SPEED = 118;
+      const TURN_RATE = 2.5;
+      const TABLE_SIZE = 512;
+      const TAU = Math.PI * 2;
+      const BIN_SIZE = 24;
+      const BIN_COLUMNS = Math.ceil(W / BIN_SIZE);
+      const BIN_ROWS = Math.ceil(H / BIN_SIZE);
+
+      const trackCanvas = document.getElementById("trackCanvas");
+      const trackCtx = trackCanvas.getContext("2d", { alpha: false });
+      const trendCanvas = document.getElementById("trendCanvas");
+      const trendCtx = trendCanvas.getContext("2d");
+      const app = document.getElementById("app");
+      const trackDisplay = document.querySelector(".track-display");
+      const runButton = document.getElementById("runButton");
+      const resetButton = document.getElementById("resetButton");
+      const speedButtons = [...document.querySelectorAll(".speed-button")];
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const $ = (id) => document.getElementById(id);
+      const colors = {
+        field: "#101b19",
+        track: "#303a36",
+        trackEdge: "#b3bcae",
+        centerline: "rgba(227, 231, 217, .27)",
+        acid: "#d3ef67",
+        orange: "#f07b4f",
+        cream: "#e5e3d2",
+        cyan: "#87c8ba"
+      };
+
+      const centerPoints = [];
+      const outerPoints = [];
+      const innerPoints = [];
+      const trackBins = Array.from({ length: BIN_COLUMNS * BIN_ROWS }, () => []);
+      let trackLength = 0;
+      let cars = [];
+      let generation = 1;
+      let generationTime = 0;
+      let transitionTime = 0;
+      let generationState = "evaluating";
+      let paused = false;
+      let speedMultiplier = 2;
+      let globalBest = 0;
+      let history = [];
+      let trackSize = { width: 1, height: 1, dpr: 1, scale: 1, ox: 0, oy: 0 };
+      let trendSize = { width: 1, height: 1, dpr: 1 };
+      let lastFrameTime = 0;
+      let accumulator = 0;
+      let lastHudPaint = 0;
+      let finishingScore = 0;
+
+      function curve(t) {
+        return {
+          x: CX + 315 * Math.cos(t) + 24 * Math.sin(3 * t) + 10 * Math.cos(5 * t),
+          y: CY + 160 * Math.sin(t) + 15 * Math.sin(2 * t + 0.7) + 6 * Math.cos(4 * t)
+        };
+      }
+
+      function tangent(t) {
+        const epsilon = 0.001;
+        const a = curve(t - epsilon);
+        const b = curve(t + epsilon);
+        return { x: (b.x - a.x) / (2 * epsilon), y: (b.y - a.y) / (2 * epsilon) };
+      }
+
+      function pointOnTrack(t, offset = 0) {
+        const p = curve(t);
+        const d = tangent(t);
+        const length = Math.hypot(d.x, d.y) || 1;
+        const nx = d.y / length;
+        const ny = -d.x / length;
+        return { x: p.x + nx * offset, y: p.y + ny * offset };
+      }
+
+      function buildTrack() {
+        let length = 0;
+        for (let i = 0; i <= TABLE_SIZE; i++) {
+          const t = (i / TABLE_SIZE) * TAU;
+          const center = curve(t);
+          const outer = pointOnTrack(t, TRACK_HALF_WIDTH);
+          const inner = pointOnTrack(t, -TRACK_HALF_WIDTH);
+          centerPoints.push(center);
+          outerPoints.push(outer);
+          innerPoints.push(inner);
+          if (i > 0) {
+            const prev = centerPoints[i - 1];
+            length += Math.hypot(center.x - prev.x, center.y - prev.y);
+          }
+        }
+        trackLength = length;
+        const searchRadius = TRACK_HALF_WIDTH + 12;
+        // Index nearby wall segments once so repeated sensor rays stay cheap.
+        for (let i = 0; i < TABLE_SIZE; i++) {
+          const a = centerPoints[i];
+          const b = centerPoints[i + 1];
+          const minX = Math.max(0, Math.floor((Math.min(a.x, b.x) - searchRadius) / BIN_SIZE));
+          const maxX = Math.min(BIN_COLUMNS - 1, Math.floor((Math.max(a.x, b.x) + searchRadius) / BIN_SIZE));
+          const minY = Math.max(0, Math.floor((Math.min(a.y, b.y) - searchRadius) / BIN_SIZE));
+          const maxY = Math.min(BIN_ROWS - 1, Math.floor((Math.max(a.y, b.y) + searchRadius) / BIN_SIZE));
+          for (let by = minY; by <= maxY; by++) {
+            for (let bx = minX; bx <= maxX; bx++) trackBins[by * BIN_COLUMNS + bx].push(i);
+          }
+        }
+      }
+
+      function wrapAngle(t) {
+        t %= TAU;
+        return t < 0 ? t + TAU : t;
+      }
+
+      function estimateTrackAngle(x, y) {
+        const bx = Math.floor(x / BIN_SIZE);
+        const by = Math.floor(y / BIN_SIZE);
+        if (bx < 0 || by < 0 || bx >= BIN_COLUMNS || by >= BIN_ROWS) return wrapAngle(Math.atan2((y - CY) / 160, (x - CX) / 315));
+        const candidates = trackBins[by * BIN_COLUMNS + bx];
+        let closest = Infinity;
+        let closestT = 0;
+        for (const index of candidates) {
+          const a = centerPoints[index];
+          const b = centerPoints[index + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const denom = dx * dx + dy * dy || 1;
+          const amount = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / denom));
+          const ex = x - (a.x + amount * dx);
+          const ey = y - (a.y + amount * dy);
+          const distanceSquared = ex * ex + ey * ey;
+          if (distanceSquared < closest) {
+            closest = distanceSquared;
+            closestT = (index + amount) / TABLE_SIZE * TAU;
+          }
+        }
+        return wrapAngle(closestT);
+      }
+
+      function segmentDistanceSquared(px, py, a, b) {
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const denom = dx * dx + dy * dy || 1;
+        const amount = Math.max(0, Math.min(1, ((px - a.x) * dx + (py - a.y) * dy) / denom));
+        const ex = px - (a.x + amount * dx);
+        const ey = py - (a.y + amount * dy);
+        return ex * ex + ey * ey;
+      }
+
+      function distanceToCenterline(x, y) {
+        const bx = Math.floor(x / BIN_SIZE);
+        const by = Math.floor(y / BIN_SIZE);
+        if (bx < 0 || by < 0 || bx >= BIN_COLUMNS || by >= BIN_ROWS) return Infinity;
+        const candidates = trackBins[by * BIN_COLUMNS + bx];
+        let closest = Infinity;
+        for (const index of candidates) {
+          const a = centerPoints[index];
+          const b = centerPoints[index + 1];
+          closest = Math.min(closest, segmentDistanceSquared(x, y, a, b));
+        }
+        return Math.sqrt(closest);
+      }
+
+      function onRoad(x, y, margin = 0) {
+        return distanceToCenterline(x, y) <= TRACK_HALF_WIDTH - margin;
+      }
+
+      function randomWeight() {
+        return (Math.random() * 2 - 1) * 1.35;
+      }
+
+      function randomGenome() {
+        return Array.from({ length: GENE_COUNT }, randomWeight);
+      }
+
+      function mutateGenome(source) {
+        const child = source.slice();
+        for (let i = 0; i < child.length; i++) {
+          if (Math.random() < 0.16) child[i] += gaussian() * 0.25;
+        }
+        return child;
+      }
+
+      function gaussian() {
+        const u = Math.max(Math.random(), 1e-8);
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * Math.random());
+      }
+
+      function neuralOutput(genome, input) {
+        const hidden = new Float64Array(HIDDEN_COUNT);
+        let k = 0;
+        for (let h = 0; h < HIDDEN_COUNT; h++) {
+          let sum = 0;
+          for (let i = 0; i < input.length; i++) sum += input[i] * genome[k++];
+          sum += genome[56 + h];
+          hidden[h] = Math.tanh(sum);
+        }
+        let steer = genome[64];
+        let throttle = genome[65];
+        for (let h = 0; h < HIDDEN_COUNT; h++) steer += hidden[h] * genome[66 + h];
+        for (let h = 0; h < HIDDEN_COUNT; h++) throttle += hidden[h] * genome[74 + h];
+        return [Math.tanh(steer), 1 / (1 + Math.exp(-Math.max(-20, Math.min(20, throttle))))];
+      }
+
+      function createCar(index, genome, inherited = false) {
+        const t = (index / CAR_COUNT) * TAU;
+        const spawn = pointOnTrack(t, (Math.random() - 0.5) * 9);
+        const direction = tangent(t);
+        return {
+          x: spawn.x,
+          y: spawn.y,
+          angle: Math.atan2(direction.y, direction.x),
+          speed: 43 + Math.random() * 8,
+          genome,
+          sensors: SENSOR_ANGLES.map(() => SENSOR_RANGE),
+          alive: true,
+          progress: 0,
+          lastT: t,
+          stallTime: 0,
+          reason: "",
+          inherited,
+          startT: t
+        };
+      }
+
+      function createPopulation(genomes = null) {
+        cars = Array.from({ length: CAR_COUNT }, (_, index) =>
+          createCar(index, genomes ? genomes[index] : randomGenome(), Boolean(genomes && index < ELITE_COUNT))
+        );
+      }
+
+      function castRay(x, y, angle) {
+        const dx = Math.cos(angle);
+        const dy = Math.sin(angle);
+        for (let distance = 7; distance <= SENSOR_RANGE; distance += 7) {
+          if (!onRoad(x + dx * distance, y + dy * distance)) return distance;
+        }
+        return SENSOR_RANGE;
+      }
+
+      function sense(car) {
+        const originX = car.x + Math.cos(car.angle) * 6;
+        const originY = car.y + Math.sin(car.angle) * 6;
+        for (let i = 0; i < SENSOR_ANGLES.length; i++) {
+          car.sensors[i] = castRay(originX, originY, car.angle + SENSOR_ANGLES[i]);
+        }
+      }
+
+      function kill(car, reason) {
+        car.alive = false;
+        car.reason = reason;
+      }
+
+      function updateCar(car, dt) {
+        sense(car);
+        const input = car.sensors.map((distance) => 1 - distance / SENSOR_RANGE);
+        const [steer, throttle] = neuralOutput(car.genome, input);
+
+        car.speed = Math.max(0, Math.min(MAX_SPEED, car.speed + throttle * 104 * dt - car.speed * 0.18 * dt));
+        const turnGrip = 0.2 + 0.8 * (car.speed / MAX_SPEED);
+        car.angle += steer * TURN_RATE * turnGrip * dt;
+        car.x += Math.cos(car.angle) * car.speed * dt;
+        car.y += Math.sin(car.angle) * car.speed * dt;
+
+        const currentT = estimateTrackAngle(car.x, car.y);
+        let deltaT = currentT - car.lastT;
+        if (deltaT > Math.PI) deltaT -= TAU;
+        if (deltaT < -Math.PI) deltaT += TAU;
+        const forwardDistance = deltaT > 0 ? deltaT * trackLength / TAU : 0;
+        if (deltaT > 0 && deltaT < 0.18) car.progress += forwardDistance;
+        car.lastT = currentT;
+
+        if (forwardDistance > 0.045) car.stallTime = 0;
+        else car.stallTime += dt;
+        if (!onRoad(car.x, car.y, 5)) {
+          kill(car, "wall");
+        } else if (car.stallTime >= STALL_LIMIT) {
+          kill(car, "stalled");
+        }
+      }
+
+      function rankPopulation() {
+        return cars.slice().sort((a, b) => b.progress - a.progress);
+      }
+
+      function endGeneration() {
+        const ranked = rankPopulation();
+        finishingScore = ranked[0]?.progress || 0;
+        globalBest = Math.max(globalBest, finishingScore);
+        history.push({ generation, distance: finishingScore });
+        if (history.length > 32) history = history.slice(-32);
+        generationState = "evolving";
+        transitionTime = 1.45;
+        paintHud();
+      }
+
+      function breedNextGeneration() {
+        const parents = rankPopulation().slice(0, ELITE_COUNT);
+        const nextGenomes = parents.map((parent) => parent.genome.slice());
+        while (nextGenomes.length < CAR_COUNT) {
+          const rank = Math.min(ELITE_COUNT - 1, Math.floor(Math.pow(Math.random(), 1.65) * ELITE_COUNT));
+          nextGenomes.push(mutateGenome(parents[rank].genome));
+        }
+        generation++;
+        generationTime = 0;
+        finishingScore = 0;
+        createPopulation(nextGenomes);
+        generationState = "evaluating";
+      }
+
+      function update(dt) {
+        if (generationState === "evolving") {
+          transitionTime -= dt;
+          if (transitionTime <= 0) breedNextGeneration();
+          return;
+        }
+        generationTime += dt;
+        let alive = 0;
+        for (const car of cars) {
+          if (car.alive) {
+            updateCar(car, dt);
+            if (car.alive) alive++;
+          }
+        }
+        if (alive === 0 || generationTime >= MAX_GENERATION_TIME) endGeneration();
+      }
+
+      function fitCanvas(canvas, ctx, sizeRef, ratio = 1) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, rect.width);
+        const height = Math.max(1, rect.height);
+        const pixelWidth = Math.round(width * dpr);
+        const pixelHeight = Math.round(height * dpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        sizeRef.width = width;
+        sizeRef.height = height;
+        sizeRef.dpr = dpr;
+        if (ratio !== 1) {
+          sizeRef.scale = Math.min(width / W, height / H);
+          sizeRef.ox = (width - W * sizeRef.scale) / 2;
+          sizeRef.oy = (height - H * sizeRef.scale) / 2;
+          ctx.setTransform(dpr * sizeRef.scale, 0, 0, dpr * sizeRef.scale, dpr * sizeRef.ox, dpr * sizeRef.oy);
+        } else {
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      }
+
+      function trace(points, reverse = false) {
+        trackCtx.beginPath();
+        if (reverse) {
+          for (let i = points.length - 1; i >= 0; i--) {
+            const p = points[i];
+            if (i === points.length - 1) trackCtx.moveTo(p.x, p.y);
+            else trackCtx.lineTo(p.x, p.y);
+          }
+        } else {
+          for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            if (i === 0) trackCtx.moveTo(p.x, p.y);
+            else trackCtx.lineTo(p.x, p.y);
+          }
+        }
+        trackCtx.closePath();
+      }
+
+      function drawGrid() {
+        trackCtx.fillStyle = colors.field;
+        trackCtx.fillRect(0, 0, W, H);
+        trackCtx.strokeStyle = "rgba(142, 175, 149, .055)";
+        trackCtx.lineWidth = 1;
+        trackCtx.beginPath();
+        for (let x = 25; x < W; x += 50) {
+          trackCtx.moveTo(x, 0);
+          trackCtx.lineTo(x, H);
+        }
+        for (let y = 20; y < H; y += 50) {
+          trackCtx.moveTo(0, y);
+          trackCtx.lineTo(W, y);
+        }
+        trackCtx.stroke();
+        trackCtx.strokeStyle = "rgba(159, 184, 159, .08)";
+        trackCtx.setLineDash([3, 7]);
+        trackCtx.beginPath();
+        trackCtx.moveTo(CX, 18);
+        trackCtx.lineTo(CX, H - 18);
+        trackCtx.moveTo(18, CY);
+        trackCtx.lineTo(W - 18, CY);
+        trackCtx.stroke();
+        trackCtx.setLineDash([]);
+      }
+
+      function drawTrack() {
+        drawGrid();
+        trace(outerPoints);
+        trace(innerPoints, true);
+        trackCtx.fillStyle = colors.track;
+        trackCtx.fill("evenodd");
+
+        trackCtx.lineJoin = "round";
+        trackCtx.lineCap = "round";
+        trace(outerPoints);
+        trackCtx.strokeStyle = colors.trackEdge;
+        trackCtx.lineWidth = 2;
+        trackCtx.stroke();
+        trace(innerPoints);
+        trackCtx.strokeStyle = colors.trackEdge;
+        trackCtx.lineWidth = 2;
+        trackCtx.stroke();
+
+        for (let i = 0; i < TABLE_SIZE; i += 13) {
+          const p = Math.floor(i / 13) % 2 === 0 ? colors.cream : colors.orange;
+          for (const points of [outerPoints, innerPoints]) {
+            trackCtx.beginPath();
+            trackCtx.moveTo(points[i].x, points[i].y);
+            trackCtx.lineTo(points[Math.min(i + 7, TABLE_SIZE)].x, points[Math.min(i + 7, TABLE_SIZE)].y);
+            trackCtx.strokeStyle = p;
+            trackCtx.globalAlpha = 0.66;
+            trackCtx.lineWidth = 4;
+            trackCtx.stroke();
+          }
+        }
+        trackCtx.globalAlpha = 1;
+
+        trackCtx.beginPath();
+        for (let i = 0; i < centerPoints.length; i++) {
+          const p = centerPoints[i];
+          if (i === 0) trackCtx.moveTo(p.x, p.y);
+          else trackCtx.lineTo(p.x, p.y);
+        }
+        trackCtx.strokeStyle = colors.centerline;
+        trackCtx.lineWidth = 1;
+        trackCtx.setLineDash([6, 10]);
+        trackCtx.stroke();
+        trackCtx.setLineDash([]);
+
+        const startInner = pointOnTrack(0, -TRACK_HALF_WIDTH);
+        const startOuter = pointOnTrack(0, TRACK_HALF_WIDTH);
+        const start = pointOnTrack(0);
+        trackCtx.beginPath();
+        trackCtx.moveTo(startInner.x, startInner.y);
+        trackCtx.lineTo(startOuter.x, startOuter.y);
+        trackCtx.strokeStyle = colors.cream;
+        trackCtx.lineWidth = 4;
+        trackCtx.stroke();
+        trackCtx.fillStyle = "rgba(9, 15, 13, .85)";
+        trackCtx.fillRect(start.x + 17, start.y - 27, 82, 18);
+        trackCtx.fillStyle = colors.cream;
+        trackCtx.font = "9px monospace";
+        trackCtx.letterSpacing = "1px";
+        trackCtx.fillText("START / FINISH", start.x + 23, start.y - 15);
+
+        trackCtx.fillStyle = "rgba(181, 196, 177, .7)";
+        trackCtx.font = "9px monospace";
+        trackCtx.letterSpacing = "1.5px";
+        trackCtx.fillText("WAVERLY // TEST CIRCUIT", 42, H - 32);
+        trackCtx.fillStyle = "rgba(181, 196, 177, .5)";
+        trackCtx.fillText(`${(trackLength / 1000).toFixed(2)} KM / LOOP`, W - 160, H - 32);
+      }
+
+      function drawCar(car, isLeader) {
+        trackCtx.save();
+        trackCtx.translate(car.x, car.y);
+        trackCtx.rotate(car.angle);
+
+        if (isLeader) {
+          trackCtx.strokeStyle = "rgba(211, 239, 103, .68)";
+          trackCtx.lineWidth = 1;
+          trackCtx.beginPath();
+          for (let i = 0; i < car.sensors.length; i++) {
+            const angle = SENSOR_ANGLES[i];
+            const distance = car.sensors[i];
+            trackCtx.moveTo(5, 0);
+            trackCtx.lineTo(5 + Math.cos(angle) * distance, Math.sin(angle) * distance);
+          }
+          trackCtx.stroke();
+          trackCtx.fillStyle = colors.acid;
+          for (let i = 0; i < car.sensors.length; i++) {
+            const angle = SENSOR_ANGLES[i];
+            const distance = car.sensors[i];
+            trackCtx.beginPath();
+            trackCtx.arc(5 + Math.cos(angle) * distance, Math.sin(angle) * distance, 1.6, 0, TAU);
+            trackCtx.fill();
+          }
+        }
+
+        trackCtx.fillStyle = isLeader ? colors.acid : colors.orange;
+        trackCtx.beginPath();
+        trackCtx.moveTo(8, 0);
+        trackCtx.lineTo(3.2, 4.4);
+        trackCtx.lineTo(-5.3, 4.1);
+        trackCtx.lineTo(-7.3, 2.5);
+        trackCtx.lineTo(-7.3, -2.5);
+        trackCtx.lineTo(-5.3, -4.1);
+        trackCtx.lineTo(3.2, -4.4);
+        trackCtx.closePath();
+        trackCtx.fill();
+        trackCtx.fillStyle = "#18201b";
+        trackCtx.fillRect(-3.2, -2.3, 4, 4.6);
+        trackCtx.fillStyle = colors.cream;
+        trackCtx.fillRect(5.3, -1.3, 1.6, 2.6);
+        trackCtx.restore();
+      }
+
+      function drawCars() {
+        let leader = null;
+        for (const car of cars) if (car.alive && (!leader || car.progress > leader.progress)) leader = car;
+        for (const car of cars) if (car.alive && car !== leader) drawCar(car, false);
+        if (leader) drawCar(leader, true);
+      }
+
+      function drawTrackFrame() {
+        fitCanvas(trackCanvas, trackCtx, trackSize, 2);
+        trackCtx.clearRect(-trackSize.ox / trackSize.scale, -trackSize.oy / trackSize.scale, W + 2 * trackSize.ox / trackSize.scale, H + 2 * trackSize.oy / trackSize.scale);
+        drawTrack();
+        drawCars();
+        if (paused) {
+          trackCtx.fillStyle = "rgba(8, 14, 12, .43)";
+          trackCtx.fillRect(0, 0, W, H);
+          trackCtx.fillStyle = colors.cream;
+          trackCtx.font = "600 16px monospace";
+          trackCtx.textAlign = "center";
+          trackCtx.fillText("SESSION PAUSED", CX, CY);
+          trackCtx.textAlign = "start";
+        }
+      }
+
+      function fitTrendCanvas() {
+        fitCanvas(trendCanvas, trendCtx, trendSize);
+      }
+
+      function drawTrend() {
+        fitTrendCanvas();
+        const width = trendSize.width;
+        const height = trendSize.height;
+        trendCtx.clearRect(0, 0, width, height);
+        trendCtx.fillStyle = "#151d1c";
+        trendCtx.fillRect(0, 0, width, height);
+        trendCtx.strokeStyle = "rgba(174, 193, 174, .15)";
+        trendCtx.lineWidth = 1;
+        trendCtx.beginPath();
+        trendCtx.moveTo(0, height - 1);
+        trendCtx.lineTo(width, height - 1);
+        trendCtx.moveTo(0, height * .5);
+        trendCtx.lineTo(width, height * .5);
+        trendCtx.stroke();
+        if (history.length < 1) {
+          trendCtx.fillStyle = "#77857a";
+          trendCtx.font = "9px monospace";
+          trendCtx.fillText("Awaiting the first completed field", 1, Math.max(15, height * .56));
+          return;
+        }
+        const max = Math.max(200, ...history.map((item) => item.distance)) * 1.08;
+        const left = 2;
+        const right = Math.max(left + 1, width - 3);
+        const top = 5;
+        const bottom = height - 4;
+        trendCtx.beginPath();
+        history.forEach((item, index) => {
+          const x = history.length === 1 ? right : left + index / (history.length - 1) * (right - left);
+          const y = bottom - Math.min(1, item.distance / max) * (bottom - top);
+          if (index === 0) trendCtx.moveTo(x, y);
+          else trendCtx.lineTo(x, y);
+        });
+        if (history.length === 1) trendCtx.lineTo(right, bottom);
+        trendCtx.strokeStyle = colors.orange;
+        trendCtx.lineWidth = 2;
+        trendCtx.lineJoin = "round";
+        trendCtx.lineCap = "round";
+        trendCtx.stroke();
+        const last = history[history.length - 1];
+        const endY = bottom - Math.min(1, last.distance / max) * (bottom - top);
+        trendCtx.fillStyle = colors.acid;
+        trendCtx.beginPath();
+        trendCtx.arc(right, endY, 2.5, 0, TAU);
+        trendCtx.fill();
+      }
+
+      function bestCar() {
+        let best = null;
+        for (const car of cars) if (!best || car.progress > best.progress) best = car;
+        return best;
+      }
+
+      function paintHud() {
+        const top = bestCar();
+        const currentBest = Math.max(finishingScore, top ? top.progress : 0);
+        globalBest = Math.max(globalBest, currentBest);
+        $("generationNumber").textContent = String(generation).padStart(2, "0");
+        $("aliveCount").innerHTML = `${cars.filter((car) => car.alive).length}<small> / ${CAR_COUNT}</small>`;
+        $("bestDistance").innerHTML = `${Math.floor(currentBest)}<small> m</small>`;
+        $("bestLaps").innerHTML = `${Math.floor(currentBest / trackLength)}<small> laps</small>`;
+        $("sessionBest").innerHTML = `${Math.floor(globalBest)}<small> m</small>`;
+        const lapProgress = top ? Math.floor((top.progress % trackLength) / trackLength * 100) : 0;
+        $("lapProgressText").textContent = `${lapProgress}%`;
+        $("lapProgressFill").style.transform = `scaleX(${lapProgress / 100})`;
+        $("lapProgress").setAttribute("aria-valuenow", String(lapProgress));
+        $("generationState").textContent = generationState === "evaluating"
+          ? (paused ? "Paused" : "Evaluating")
+          : "Selecting parents";
+        $("trackStatus").textContent = paused ? "PAUSED" : generationState === "evaluating" ? "RUNNING" : "EVOLVING";
+        $("trendLatest").textContent = history.length ? `GEN ${String(history[history.length - 1].generation).padStart(2, "0")}` : "NO COMPLETED RUNS";
+        app.classList.toggle("is-paused-state", paused);
+        drawTrend();
+      }
+
+      function setPaused(next) {
+        paused = next;
+        runButton.setAttribute("aria-pressed", String(paused));
+        $("runLabel").textContent = paused ? "Resume run" : "Pause run";
+        $("runGlyph").classList.toggle("is-paused", !paused);
+        $("liveText").textContent = paused ? "Session paused" : "Live session";
+        paintHud();
+      }
+
+      function resetSimulation() {
+        generation = 1;
+        generationTime = 0;
+        transitionTime = 0;
+        generationState = "evaluating";
+        globalBest = 0;
+        history = [];
+        finishingScore = 0;
+        createPopulation();
+        setPaused(false);
+        paintHud();
+      }
+
+      runButton.addEventListener("click", () => setPaused(!paused));
+      resetButton.addEventListener("click", resetSimulation);
+      speedButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          speedMultiplier = Number(button.dataset.speed);
+          speedButtons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        });
+      });
+
+      function resizeAll() {
+        fitCanvas(trackCanvas, trackCtx, trackSize, 2);
+        fitTrendCanvas();
+        drawTrend();
+      }
+
+      if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(resizeAll);
+        observer.observe(trackDisplay);
+        observer.observe(trendCanvas);
+      } else {
+        window.addEventListener("resize", resizeAll, { passive: true });
+      }
+
+      function frame(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const elapsed = Math.min(0.06, Math.max(0, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+        if (!paused) {
+          accumulator += elapsed * speedMultiplier;
+          let steps = 0;
+          while (accumulator >= FIXED_DT && steps < 24) {
+            update(FIXED_DT);
+            accumulator -= FIXED_DT;
+            steps++;
+          }
+          if (steps === 24) accumulator = Math.min(accumulator, FIXED_DT);
+        }
+        drawTrackFrame();
+        if (now - lastHudPaint > 140) {
+          paintHud();
+          lastHudPaint = now;
+        }
+        requestAnimationFrame(frame);
+      }
+
+      buildTrack();
+      createPopulation();
+      resizeAll();
+      paintHud();
+      if (reduceMotion.matches) {
+        speedMultiplier = 1;
+        speedButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.speed === "1")));
+      }
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
